@@ -8,24 +8,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
 /* Layout: sticky header with logged-in user; month calendar (7 cols) beside a per-person status panel; day detail under calendar */
-:root{
-  --bg:#f3f5f6; --surface:#ffffff; --ink:#18232b; --muted:#5b6b75; --line:#d9e0e4; --off:#eceff1;
-  --accent:#0d6b63; --accent-soft:#dcefec; --holiday:#b25d0c; --holiday-soft:#fbeedd;
-  --ok:#2c7a3a; --ok-soft:#e1f2e3; --warn:#9a5b00; --warn-soft:#fdf0d8; --bad:#b3261e; --bad-soft:#fbe3e1;
-  --mine:#e6f0ff; --mine-line:#3a6fd8;
+:root{ /* ธีมน้ำเงินเข้ม ใช้ธีมเดียวทั้งระบบ */
+  --bg:#0b1a33; --surface:#12264a; --ink:#e8eef8; --muted:#a3b4cf; --line:#2a446f; --off:#0d1d3a;
+  --accent:#5ab4ff; --accent-soft:#173a66; --holiday:#ffb85e; --holiday-soft:#3b2d1d;
+  --ok:#72d98e; --ok-soft:#173d2d; --warn:#ffc966; --warn-soft:#3d3015; --bad:#ff8f85; --bad-soft:#43202b;
+  --mine:#1f4d8f; --mine-line:#8fc7ff;
   --f-head:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
   --f-body:"IBM Plex Sans Thai",system-ui,sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#11181d; --surface:#18222a; --ink:#e4ebef; --muted:#9aabb5; --line:#2c3a44; --off:#141c22;
-  --accent:#4fc1b3; --accent-soft:#163a37; --holiday:#f0a45a; --holiday-soft:#3a2a17;
-  --ok:#7fcf8b; --ok-soft:#1d3322; --warn:#f2bb5c; --warn-soft:#3a2d12; --bad:#f28b82; --bad-soft:#3d1f1d;
-  --mine:#1b2b45; --mine-line:#7aa5f5; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#11181d; --surface:#18222a; --ink:#e4ebef; --muted:#9aabb5; --line:#2c3a44; --off:#141c22;
-  --accent:#4fc1b3; --accent-soft:#163a37; --holiday:#f0a45a; --holiday-soft:#3a2a17;
-  --ok:#7fcf8b; --ok-soft:#1d3322; --warn:#f2bb5c; --warn-soft:#3a2d12; --bad:#f28b82; --bad-soft:#3d1f1d;
-  --mine:#1b2b45; --mine-line:#7aa5f5; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
