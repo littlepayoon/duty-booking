@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบจองวันปฏิบัติงานนอกเวลาทำการ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky header with logged-in user; month calendar (7 cols) beside a per-person status panel; day detail under calendar */
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --ink:#18232b; --muted:#5b6b75; --line:#d9e0e4; --off:#eceff1;
+  --accent:#0d6b63; --accent-soft:#dcefec; --holiday:#b25d0c; --holiday-soft:#fbeedd;
+  --ok:#2c7a3a; --ok-soft:#e1f2e3; --warn:#9a5b00; --warn-soft:#fdf0d8; --bad:#b3261e; --bad-soft:#fbe3e1;
+  --mine:#e6f0ff; --mine-line:#3a6fd8;
+  --f-head:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11181d; --surface:#18222a; --ink:#e4ebef; --muted:#9aabb5; --line:#2c3a44; --off:#141c22;
+  --accent:#4fc1b3; --accent-soft:#163a37; --holiday:#f0a45a; --holiday-soft:#3a2a17;
+  --ok:#7fcf8b; --ok-soft:#1d3322; --warn:#f2bb5c; --warn-soft:#3a2d12; --bad:#f28b82; --bad-soft:#3d1f1d;
+  --mine:#1b2b45; --mine-line:#7aa5f5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181d; --surface:#18222a; --ink:#e4ebef; --muted:#9aabb5; --line:#2c3a44; --off:#141c22;
+  --accent:#4fc1b3; --accent-soft:#163a37; --holiday:#f0a45a; --holiday-soft:#3a2a17;
+  --ok:#7fcf8b; --ok-soft:#1d3322; --warn:#f2bb5c; --warn-soft:#3a2d12; --bad:#f28b82; --bad-soft:#3d1f1d;
+  --mine:#1b2b45; --mine-line:#7aa5f5; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-family:var(--f-head);font-size:1.2rem;margin:0;font-weight:700}
+h1 small{display:block;font-family:var(--f-body);font-weight:400;font-size:.78rem;color:var(--muted)}
+h2{font-family:var(--f-head);font-size:1.1rem;margin:0 0 8px;text-wrap:balance}
+h3{font-family:var(--f-head);font-size:1rem;margin:0 0 6px}
+.user{display:flex;gap:10px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:600;font-family:var(--f-head)}
+.user .nm{font-weight:600;line-height:1.2}
+.user .rl{font-size:.78rem;color:var(--muted);display:block;font-weight:400}
+select,input,button{font:inherit;color:inherit}
+select,input[type=text],input[type=number],input[type=date],input[type=password]{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+button{cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);padding:5px 12px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+button:disabled{opacity:.45;cursor:not-allowed}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:10px}
+nav.tabs button{border:0;background:transparent;padding:6px 12px;border-radius:999px;white-space:nowrap;color:var(--muted)}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{padding-block:4px 32px;display:grid;gap:16px}
+.demo{font-size:.8rem;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-bottom:24px}
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.monthnav{display:flex;align-items:center;gap:6px}
+.monthnav strong{font-family:var(--f-head);font-size:1.25rem;min-width:9em;text-align:center}
+.pill{display:inline-block;font-size:.78rem;padding:1px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.p-open{background:var(--ok-soft);color:var(--ok)} .p-closed{background:var(--warn-soft);color:var(--warn)}
+.p-locked{background:var(--accent-soft);color:var(--accent)} .p-draft{background:var(--bad-soft);color:var(--bad)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+table.notes{min-width:640px}
+table.notes tr.pubrow td:first-child{background:var(--holiday-soft)}
+table.notes .hname{font-size:.72rem;color:var(--holiday);font-weight:600}
+.nl{margin:0;padding-left:1.1em}
+.nl li{margin:0 0 2px}
+.nl .by{font-size:.78rem;color:var(--muted)}
+.calwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:620px}
+.cal .hd{font-size:.78rem;color:var(--muted);text-align:center;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}
+.cal .hd.we{color:var(--holiday)}
+.cell{min-height:104px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal > .cell:nth-child(7n){border-right:0}
+.cell.off{background:var(--off);color:var(--muted)}
+.cell.blank{background:transparent}
+.cell.duty{background:var(--surface)}
+.cell.pub{background:var(--holiday-soft)}
+.cell.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.cell .top{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.cell .dn{font-family:var(--f-head);font-weight:700;font-variant-numeric:tabular-nums;border:0;background:none;padding:0 2px;font-size:1rem}
+.cell .flags{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.cell .hname{font-size:.68rem;color:var(--holiday);font-weight:600;line-height:1.2}
+.sl{display:block;width:100%;text-align:left;font-size:.82rem;padding:2px 6px;border-radius:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl.empty{border:1px dashed var(--line);color:var(--accent);background:transparent}
+.sl.empty:hover:not(:disabled){background:var(--accent-soft)}
+.sl.taken{border:1px solid var(--line);background:var(--bg);cursor:default}
+.sl.mine{border-color:var(--mine-line);background:var(--mine);cursor:pointer;font-weight:600}
+.sl.blocked{border:1px dashed var(--line);color:var(--muted);background:transparent}
+.side{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.plist{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.plist li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:4px 0;font-size:.9rem}
+.plist li.me{font-weight:600}
+.plist .c{font-variant-numeric:tabular-nums;color:var(--muted)}
+.meter{display:flex;gap:2px}
+.meter i{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.meter i.on{background:var(--accent)}
+.meter.full i.on{background:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.lg-pub::before{background:var(--holiday-soft)!important} .lg-mine::before{background:var(--mine)!important;border-color:var(--mine-line)!important} .lg-off::before{background:var(--off)!important}
+.chip{display:inline-block;background:var(--bad-soft);color:var(--bad);border-radius:999px;padding:0 8px;font-size:.78rem;margin-right:3px}
+.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-size:.88rem}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;color:var(--muted);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kv{display:grid;gap:8px;font-size:.92rem}
+.prose{max-width:68ch}
+.prose p,.prose li{margin:0 0 6px}
+.prose ol,.prose ul{padding-left:1.3em;margin:0 0 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
+.hint{font-size:.82rem;color:var(--muted)}
+.login{max-width:400px;margin:48px auto;display:grid;gap:14px}
+.login label{display:grid;gap:4px;font-size:.9rem}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.toast.bad{background:var(--bad)}
+.err{color:var(--bad);margin:0;font-size:.88rem}
+.tiny{font-size:.75rem!important;padding:0 4px!important}
+.confirm{margin-top:10px;padding:10px;border:1px solid var(--bad);border-radius:8px;background:var(--bad-soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+main > *,.layout > *{min-width:0}
+body.busy{cursor:progress}
+body.busy main{opacity:.7}
+code{background:var(--off);padding:0 4px;border-radius:4px}
+footer{font-size:.78rem;color:var(--muted);padding-block:8px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>ระบบจองวันปฏิบัติงานนอกเวลาทำการ<small>ส่วนระบบเครือข่าย สำนักเทคโนโลยีสารสนเทศ</small></h1>
+    <div class="user" id="userbox"></div>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="tabs" role="tablist" id="tabs" hidden>
+    <button role="tab" data-tab="board" aria-selected="true">ปฏิทินเวร</button>
+    <button role="tab" data-tab="summary" aria-selected="false">สรุปรายคน</button>
+    <button role="tab" data-tab="admin" aria-selected="false" id="tabAdmin" hidden>ตั้งค่า</button>
+  </nav>
+  <main id="main"></main>
+  <footer>ส่วนระบบเครือข่าย สำนักเทคโนโลยีสารสนเทศ</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
