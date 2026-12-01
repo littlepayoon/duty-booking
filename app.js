@@ -106,7 +106,7 @@ const rpc = (name, args) => q(sb.rpc(name, args));
 function loginView() {
   return `<form class="card login" id="loginForm">
     <h2>เข้าสู่ระบบ</h2>
-    <label for="lu">ชื่อผู้ใช้<input type="text" id="lu" autocomplete="username" placeholder="เช่น สุดใจ" required></label>
+    <label for="lu">ชื่อผู้ใช้<input type="text" id="lu" autocomplete="username" required></label>
     <label for="lp">รหัสผ่าน<input type="password" id="lp" autocomplete="current-password" required></label>
     <p class="err" id="lerr" hidden></p>
     <button class="primary" type="submit">เข้าสู่ระบบ</button>
